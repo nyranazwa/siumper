@@ -1,9 +1,9 @@
-// Alur percakapan bot: /start, /cek, /reservasi.
+// Alur percakapan bot: /start, /cek, /reservasi, /lacak (pindai QR stiker DBR).
 // ---------- FLOWS ----------
 // Tanggal sebelum hari ini tidak boleh dicek maupun direservasi (hari ini = hari-H boleh).
 const isPast=d=>!!d&&dys(d).some(i=>i<isoNow());
 const pastMsg=(d,what)=>'⚠️ '+B('Tidak bisa '+what)+'\n\nTanggal '+fmt(dys(d).find(i=>i<isoNow()))+' sudah lewat. '+(what.startsWith('mengecek')?'Pengecekan':'Reservasi')+' hanya bisa untuk hari ini atau tanggal setelahnya.';
-const MENU=()=>bot('Selamat datang di layanan SiUMPER!\nGunakan:\n\n'+B('/Cek')+' untuk melihat ketersediaan ruangan dan barang,\n'+B('/Reservasi')+' untuk peminjaman ruangan dan barang');
+const MENU=()=>bot('Selamat datang di layanan SiUMPER!\nGunakan:\n\n'+B('/Cek')+' untuk melihat ketersediaan ruangan dan barang,\n'+B('/Reservasi')+' untuk peminjaman ruangan dan barang,\n'+B('/Lacak')+' untuk melacak lokasi barang dengan memindai QR stiker DBR');
 function start(){S={st:'idle'};setState('idle');MENU()}
 function cek(){S.pre=null;S.preR=null;setState('idle');bot(B('Informasi ruangan dan barang')+'\n\n'+B('/Ruangan')+' - Untuk cek kesediaan ruangan\n'+B('/Barang')+' - Untuk cek kesediaan barang',[['/Ruangan',ruangan],['/Barang',barang]])}
 function ruangan(){S.pre=null;S.preR=null;S.flow='cek';bot('Silahkan pilih gedung yang kamu mau cek.',BUILDINGS.map(b=>[b,()=>{S.bld=b;askRoom()}]))}
@@ -83,6 +83,47 @@ async function doSPJ(spjName,sikName){setState('wait','');
   if(r&&r.status==='Disetujui'){add('day','Hari berikutnya');const where=kind==='room'?rl(x.room):STOCK[x.item].n+' x'+x.qty+'\nAmbil di: '+HOME[x.item];
    bot('✅ '+B('SPJ dan SIK valid')+'\n\nReservasi disetujui.\nNo. Transaksi: '+rec.id+'\nPeminjaman:\n'+where+'\nTanggal:\n'+x.date.txt+'\n\nStatus: '+B('DISETUJUI'),null,0)}
   else bot('❌ '+B('Reservasi tidak disetujui')+'\n\nNo. Transaksi: '+rec.id+(r&&r.alasan?'\nAlasan: '+esc(alasanTxt(r)):'')+'\n\nSilakan hubungi Admin UMPER atau ajukan ulang dengan /reservasi.',[['/Reservasi',reservasi]],0)},1000)}
+
+// ---------- Lacak: pindai QR stiker DBR ----------
+// Isi QR = kode stiker DBR (dibuat di dashboard, menu DBR > Rincian Barang). Kamera, foto QR, atau kode ketikan semuanya berakhir di found(code).
+const QR_HINT='Pindai QR, unggah fotonya lewat 📎, atau ketik kode DBR di bawah QR';
+let SCAN=null; // pemindai kamera yang sedang berjalan
+function stopScan(){if(!SCAN)return;const s=SCAN;SCAN=null;cancelAnimationFrame(s.raf);if(s.stream)s.stream.getTracks().forEach(t=>t.stop());if(s.el)s.el.remove()}
+function lacak(){stopScan();setState('qr',QR_HINT);
+ setTimeout(()=>{const el=add('bot form qc','<div class="sh-info">🔎 <b>Pelacakan Barang</b><br>Pindai <b>QR</b> pada stiker DBR barang. Kami akan menunjukkan lokasi yang seharusnya.</div><div class="qacts"><button type="button" data-q="cam">📷 Pindai dengan kamera</button><button type="button" data-q="up">🖼️ Unggah foto QR</button><button type="button" data-q="demo">🧪 Coba QR contoh</button></div>');
+  el.onclick=e=>{const b=e.target.closest('[data-q]');if(!b)return;if(S.st!=='qr')return bot('Sesi pelacakan sudah berakhir. Gunakan /lacak untuk mulai lagi.');
+   ({cam:scanCam,up:()=>document.getElementById('file').click(),demo:qrDemo})[b.dataset.q]()}},350)}
+async function scanCam(){stopScan();
+ if(!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia))return bot('⚠️ Kamera tidak bisa dipakai di sini (browser butuh HTTPS atau localhost). Unggah foto QR lewat 📎, atau ketik kode di bawah QR.');
+ const el=add('bot form qc','<div class="sh-info">📷 <b>Arahkan kamera ke QR stiker DBR</b></div><div class="cam"><video playsinline muted></video><i class="frame"></i></div><div class="sh-foot"><button type="button" class="go sec">Tutup kamera</button></div>'),sc={el,raf:0,stream:null};SCAN=sc;
+ el.querySelector('.go').onclick=()=>{stopScan();bot('Kamera ditutup. Pilih cara lain, atau ketik kode DBR.')};
+ let st;try{st=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'}},audio:false})}
+ catch(e){if(SCAN===sc)stopScan();return bot('⚠️ '+(e&&e.name==='NotAllowedError'?'Izin kamera ditolak. Izinkan kamera di browser, atau unggah foto QR lewat 📎.':'Kamera tidak ditemukan atau sedang dipakai aplikasi lain. Unggah foto QR lewat 📎, atau ketik kode DBR.'))}
+ if(SCAN!==sc){st.getTracks().forEach(t=>t.stop());return} // dibatalkan saat menunggu izin
+ sc.stream=st;const v=el.querySelector('video');v.srcObject=st;try{await v.play()}catch(e){}
+ const cv=document.createElement('canvas'),cx=cv.getContext('2d',{willReadFrequently:true});let last=0;
+ const tick=t=>{if(SCAN!==sc)return;sc.raf=requestAnimationFrame(tick);if(t-last<120||v.readyState<2||!v.videoWidth)return;last=t;
+  const w=Math.min(640,v.videoWidth),h=Math.round(v.videoHeight*w/v.videoWidth);cv.width=w;cv.height=h;cx.drawImage(v,0,0,w,h);
+  const r=jsQR(cx.getImageData(0,0,w,h).data,w,h,{inversionAttempts:'dontInvert'});
+  if(r&&r.data){stopScan();me('📷 Pindai QR (kamera)');gotQR(r.data)}};
+ sc.raf=requestAnimationFrame(tick)}
+async function readQR(src,via){me('📷 '+(via==='contoh'?'QR contoh':'Foto QR'));add('me','<img src="'+src+'" alt="foto QR">');gotQR(await qrDecode(src))}
+function gotQR(raw){if(raw==null)return qrFail('baca');const code=parseDbr(raw);if(!code)return qrFail('bukan');
+ bot('🔍 Membaca QR...\nKode terbaca: '+B(code),null,500).then(()=>found(code))}
+function qrFail(why){setState('qr',QR_HINT);bot(why==='baca'?'❌ '+B('QR tidak terbaca')+'\n\nPastikan QR terlihat utuh, tidak buram, dan cukup terang, lalu coba lagi. Bisa juga ketik kode di bawah QR, mis. DBR-2026-1001.':'⚠️ QR terbaca, tetapi '+B('bukan stiker DBR')+' SiUMPER. Pindai QR pada stiker DBR barang.')}
+function qrDemo(){if(!ITEMS.length)return bot('Belum ada barang di DBR. Tambahkan barang lewat dashboard.');const it=ITEMS[Math.floor(Math.random()*ITEMS.length)];readQR(stickerUrl(it.code,it.name,it.home),'contoh')}
+function typedCode(t){const c=parseDbr(t);if(!c)return bot('⚠️ Kode tidak dikenali. Pindai QR pada stiker, atau ketik kode seperti DBR-2026-1001.');found(c)}
+function found(code){code=String(code).toUpperCase().replace(/\s/g,'');const it=ITEMS.find(i=>i.code===code);
+ if(!it){setState('qr',QR_HINT);return bot('❌ Kode '+B(code)+' tidak ada di data DBR. Periksa stikernya, atau pindai QR barang lain.')}
+ S.item=it;setState('where','Ketik lokasi tempat barang ditemukan, mis. Ruang 4 Gedung C');bot('📦 '+B('Barang ditemukan')+'\n\nKode: '+it.code+'\nNama: '+it.name+(it.kode?'\nKode Barang: '+it.kode:'')+(it.roomNo?'\nKondisi: '+(it.ket||'belum diisi'):'')+'\n📍 Lokasi seharusnya: '+B(it.home)+'\n\nDi mana kamu menemukan barang ini sekarang?\nSilakan ketik lokasinya, mis. "'+(it.roomName||'Ruang 4 Gedung C')+'".')}
+function lacakHasil(it,sesuai,where){setState('idle','');
+ bot(sesuai?'✅ '+B('Lokasi sudah sesuai')+'\n\n'+it.name+' ('+it.code+') berada di lokasi yang benar:\n📍 '+B(it.home)+'\n\nGunakan /lacak untuk melacak barang lain.':'⚠️ '+B('Barang tidak pada tempatnya')+'\n\n'+it.name+' ('+it.code+') ditemukan di '+where+'.\nSeharusnya berada di:\n📍 '+B(it.home)+'\n\nMohon kembalikan ke lokasi tersebut.\n\nGunakan /lacak untuk melacak barang lain.',[['/Lacak',lacak]])}
+function doWhere(t){const it=S.item;if(!it)return start();
+ if(it.roomNo)return lacakHasil(it,dbrMatch(it,t),'"'+esc(t.trim())+'"');
+ const home=ROOMS.find(r=>it.home===rl(r)||it.home===r.r),r=findRoom(t),q=t.toLowerCase();
+ if(!r&&home){const hb=home.b.toLowerCase().replace('gedung ','').split(/[()]/).map(x=>x.trim()).filter(Boolean);
+  if(hb.some(k=>q.includes(k)))return bot('📍 Gedungnya terbaca ('+home.b+'), tapi nama ruangannya belum disebut. Mohon ketik lokasi lengkap, mis. "'+home.r+' '+home.b+'".')}
+ lacakHasil(it,!!(r&&r===home),r?(r.b===r.r?r.r:r.b+' - '+r.r):'"'+esc(t.trim())+'"')}
 
 // ---------- Pengingat pengembalian + kabar pengembalian ----------
 // Prototype: dicek berkala selama chat terbuka. Di Telegram asli ini dikirim bot dari backend (mis. penjadwal harian jam 08.00).

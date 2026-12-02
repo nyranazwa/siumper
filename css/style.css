@@ -59,3 +59,9 @@ form.fm{display:block;padding:0;background:none;gap:0;align-items:stretch}
 .up{margin-top:10px}.ul{font-size:12px;color:var(--mut)}.req{color:#e5484d;margin-left:4px}
 .pick{display:block;margin-top:3px;padding:10px;border:1px dashed var(--btn);border-radius:8px;cursor:pointer;word-break:break-all}
 .up.ok .pick{border-style:solid;border-color:#2e9e5b}.pn{font-size:13px}
+.qc{white-space:normal}
+.qacts{display:flex;flex-direction:column;gap:6px;margin-top:8px}
+.qacts button{border:0;border-radius:8px;padding:10px;background:var(--btn);color:var(--tx);font:inherit;cursor:pointer;text-align:left}.qacts button:hover{filter:brightness(1.1)}
+.cam{position:relative;margin-top:6px;border-radius:10px;overflow:hidden;background:#000;aspect-ratio:1/1}.cam video{width:100%;height:100%;object-fit:cover;display:block}
+.cam .frame{position:absolute;inset:18%;border:3px solid #fff;border-radius:12px;box-shadow:0 0 0 999px rgba(0,0,0,.35);pointer-events:none}
+.go.sec{background:var(--btn);color:var(--tx)}

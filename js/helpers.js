@@ -18,7 +18,8 @@ function findRoom(t){t=t.toLowerCase();const c=ROOMS.filter(r=>new RegExp('(^|[^
  return c.length<2?c[0]:c.find(r=>BKEY[r.b].some(k=>t.includes(k)))||c[0]}
 function itemFree(k,iso){if(isBlk('item',k,iso))return 0;const used=BOOK.filter(b=>b.kind==='item'&&b.key===k&&b.date===iso).reduce((a,b)=>a+b.qty,0);return STOCK[k].total-used}
 function roomFree(r,iso){return !isBlk('room',rl(r).toLowerCase(),iso)&&!BOOK.some(b=>b.kind==='room'&&b.key===rl(r).toLowerCase()&&b.date===iso)}
-function setState(st,hint){S={...S,st};document.getElementById('hint').textContent=hint||''}
+function setState(st,hint){if(st!=='qr'&&typeof stopScan==='function')stopScan(); // keluar dari /lacak: matikan kamera
+ S={...S,st};document.getElementById('hint').textContent=hint||''}
 const hh=n=>String(n).padStart(2,'0')+'.00';
 const winTxt=r=>hh(r.h[0])+' - '+hh(r.h[1])+' WIB';
 const tmin=t=>{const a=t.split(':');return +a[0]*60+ +a[1]};
