@@ -24,10 +24,6 @@
   rec('lainnya',!!ok,ok?'Reservasi '+(S.kind==='room'?'ruangan ':'barang ')+'dikirim':'Reservasi ditolak: tidak tersedia');return o.apply(null,a)});
  wrap('cancelRes',(o,a)=>{rec('lainnya',true,'Reservasi dibatalkan oleh pengguna');return o.apply(null,a)});
  wrap('start',(o,a)=>{rec('lainnya',true,'Menu utama ditampilkan',350);return o.apply(null,a)});
- // lacak (pindai QR): satu entri per kode yang dipindai; QR rusak / bukan stiker DBR dicatat gagal
- wrap('found',(o,a)=>{const c=String(a[0]).toUpperCase().replace(/\s/g,'');const ok=ITEMS.some(i=>i.code===c);
-  rec('aset',ok,ok?'Lacak '+c+': barang ditemukan':'Kode DBR tidak terdaftar ('+c+')');return o.apply(null,a)});
- wrap('qrFail',(o,a)=>{rec('aset',false,a[0]==='baca'?'QR tidak terbaca':'QR bukan stiker DBR');return o.apply(null,a)});
  // saat data dimuat, gabungkan booking yang tersimpan dari sesi sebelumnya
  wrap('loadData',(o,a)=>{return o.apply(null,a).then(()=>{const b=rd(K_BOOK,null);if(Array.isArray(b))BOOK=b;STOCK0=JSON.parse(JSON.stringify(STOCK));HOME0=JSON.parse(JSON.stringify(HOME));const db=rd('siumper-dbr',null);if(db&&db.rooms&&db.items){ROOMS=dbrToRooms(db);ITEMS=dbrToItems(db);setBuildings()}applyStock(db||null)})});
 
@@ -41,5 +37,5 @@
  setInterval(syncDbr,1500);
  // data dari device lain (Firestore): segarkan booking dan DBR
  window.addEventListener('siumper-cloud',()=>{const b=rd(K_BOOK,null);if(Array.isArray(b))BOOK=b;syncDbr()});
- ['lacak','found','openForm'].forEach(n=>wrap(n,(o,a)=>{syncDbr();return o.apply(null,a)}));
+ ['openForm'].forEach(n=>wrap(n,(o,a)=>{syncDbr();return o.apply(null,a)}));
 })();

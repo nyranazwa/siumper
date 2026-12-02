@@ -149,7 +149,3 @@ small{color:var(--mut)}
 .kpis.k5{grid-template-columns:repeat(5,1fr)}
 @media(max-width:1180px){.kpis.k5{grid-template-columns:1fr 1fr}}
 @media(max-width:640px){.kpis.k5{grid-template-columns:1fr}}
-.qrt{border:1px solid #e3e7ee;background:#fff;border-radius:6px;padding:2px;cursor:pointer;line-height:0}.qrt:hover{border-color:#b3121f}.qrt svg{width:52px;height:52px;display:block}
-.stksheet{display:none}
-@media print{body.prstk #root,body.prstk .ovl{display:none!important}body.prstk .stksheet{display:grid;grid-template-columns:repeat(2,1fr);gap:6mm}body.prstk .stksheet img{width:100%;break-inside:avoid}}
-.dg .tw td code{white-space:nowrap}

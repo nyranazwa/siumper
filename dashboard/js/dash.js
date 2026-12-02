@@ -4,8 +4,8 @@ const K_LOG='siumper-log',K_BOOK='siumper-bookings',K_REP='siumper-reports',K_RO
 const MS=['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];
 const MF=['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
 const DAYS=['Minggu','Senin','Selasa','Rabu','Kamis','Jumat','Sabtu'];
-const TYPES={barang:'Ketersediaan barang',ruangan:'Ketersediaan ruangan',aset:'Lacak barang (QR)',lainnya:'Lainnya'};
-const TCOL={barang:'#e5484d',ruangan:'#2a6fdb',aset:'#16915a',lainnya:'#9aa3b0'};
+const TYPES={barang:'Ketersediaan barang',ruangan:'Ketersediaan ruangan',lainnya:'Lainnya'};
+const TCOL={barang:'#e5484d',ruangan:'#2a6fdb',lainnya:'#9aa3b0'};
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const pad=n=>String(n).padStart(2,'0');
@@ -41,7 +41,7 @@ function allLogs(){
  const base=sod(new Date()),now=new Date();
  const seed=D.dashboard.seedLogs.map(l=>{const t=addD(base,-l.d);t.setMinutes(l.m);return{t,type:l.type,ok:l.ok,ms:l.ms,ket:l.ket}});
  const live=rd(K_LOG,[]).map(l=>({t:new Date(l.t),type:l.type,ok:l.ok,ms:l.ms,ket:l.ket,live:true}));
- return seed.filter(l=>l.type!=='aset').concat(live).sort((a,b)=>b.t-a.t)} // seed lama /lacak (foto stiker) tidak dipakai; yang tampil hanya /lacak QR dari chatbot (live)
+ return seed.concat(live).filter(l=>l.type!=='aset').sort((a,b)=>b.t-a.t)} // fitur /lacak dihapus
 const recent=ls=>{const n=new Date();return ls.filter(l=>l.t<=n)};
 const inR=(ls,a,b)=>ls.filter(l=>l.t>=a&&l.t<b);
 function stats(ls){const n=ls.length,ok=ls.filter(l=>l.ok).length;return{n,ok,fail:n-ok,rate:n?ok/n*100:0,ms:n?ls.reduce((a,l)=>a+l.ms,0)/n:0}}

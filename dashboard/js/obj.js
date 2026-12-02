@@ -5,7 +5,7 @@ const OX=()=>D.dashboard.extra||{};
 const SIM='<span class="bd gr sim" title="Data simulasi: belum bisa diukur oleh prototype">simulasi</span>';
 const rp=n=>'Rp'+num(Math.round(n));
 // ---------- pengelompokan log ----------
-const oFeat=l=>l.feat||({barang:'/cek',ruangan:'/cek',aset:'/lacak'})[l.type]||(/reservasi/i.test(l.ket)?'/reservasi':'/start');
+const oFeat=l=>l.feat||({barang:'/cek',ruangan:'/cek'})[l.type]||(/reservasi/i.test(l.ket)?'/reservasi':'/start');
 const oRate=ls=>ls.length?ls.filter(l=>l.ok).length/ls.length*100:0;
 const oAvgS=ls=>ls.length?ls.reduce((a,l)=>a+l.ms,0)/ls.length/1000:0;
 const oPct=(a,b)=>b?(a-b)/b*100:0;
@@ -70,7 +70,7 @@ function oStaf(){const now=new Date(),today=isoL(now),A=assets(),logs=allLogs(),
 function oIT(){const logs=recent(allLogs()),today=sod(new Date()),P=PERIOD,from=addD(today,-(P-1)),to=addD(today,1),cur=inR(logs,from,to),prv=inR(logs,addD(from,-P),from),ex=OX();
  const c=stats(cur),p=stats(prv),days=Array.from({length:P},(_,i)=>addD(from,i)),labels=days.map(fmtD);
  // IT-1 keberhasilan + gagal per fitur + alasan terbanyak
- const feats=['/cek','/reservasi','/lacak','/start'],fr=feats.map(f=>{const s=stats(cur.filter(l=>oFeat(l)===f));return{label:f+' ('+s.n+' permintaan)',v:s.fail}});
+ const feats=['/cek','/reservasi','/start'],fr=feats.map(f=>{const s=stats(cur.filter(l=>oFeat(l)===f));return{label:f+' ('+s.n+' permintaan)',v:s.fail}});
  const why={};cur.filter(l=>!l.ok).forEach(l=>{const k=l.ket.replace(/\s*\(.*\)\s*$/,'');why[k]=(why[k]||0)+1});
  const whyRows=Object.entries(why).sort((a,b)=>b[1]-a[1]).slice(0,4);
  // IT-2 waktu respons

@@ -43,9 +43,4 @@ Cek dan reservasi (chatbot lewat form, teks, maupun NLP, serta form di dashboard
 Setelah mengubah file, jalankan `./deploy.sh "pesan singkat"` di folder ini. Skrip akan commit dan push ke
 https://github.com/nyranazwa/siumper, lalu GitHub Pages memperbarui situs dalam 1-2 menit. Pengaturan awal (sekali saja): lihat bagian bawah file `deploy.sh`.
 
-## Lacak barang lewat QR stiker DBR
-- **Dashboard:** tiap kode stiker DBR (`DBR-2026-xxxx`) otomatis punya QR yang isinya kode itu. Buka *Daftar Barang Ruangan (DBR) > Rincian Barang*: kolom **QR** menampilkan kodenya; klik untuk **Unduh PNG** atau **Cetak**. Tombol **🏷 Cetak Stiker QR** (di Rincian Gedung dan Rincian Barang) mencetak lembar stiker satu gedung/ruangan sekaligus (QR + kode + nama barang + lokasi). Barang baru langsung punya QR, tidak ada data tambahan yang disimpan.
-- **Chatbot:** `/Lacak` meminta mahasiswa memindai QR stiker: **kamera** (butuh HTTPS atau localhost), **unggah foto QR** (tombol 📎), atau **QR contoh** untuk demo. Mengetik kode DBR tetap bisa sebagai cadangan. Setelah QR terbaca, bot menampilkan barang dan lokasi seharusnya, menanyakan lokasi ditemukan, lalu memberi tahu sesuai / tidak.
-- Tiap pemindaian tercatat di Log Chatbot (jenis *Lacak barang (QR)*): berhasil, kode tidak terdaftar, QR tidak terbaca, atau QR bukan stiker DBR.
-- Library QR disalin ke `js/vendor/` (lihat `js/vendor/README.md`), jadi tidak bergantung CDN. Kode bersama ada di `js/qr.js`.
-- Catatan: di Telegram asli, bot menerima foto QR (decode di backend) atau QR berisi tautan `t.me/<bot>?start=...`. Prototype ini membaca QR langsung di browser.
+Fitur /lacak (pelacakan barang lewat foto stiker) sudah dihapus dari chatbot dan dashboard.

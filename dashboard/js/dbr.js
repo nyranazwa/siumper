@@ -44,7 +44,7 @@ function dbrList(){const db=DBR(),q=DQ.toLowerCase(),gm=gedMap(db),cnt={};db.ite
 const rcount=db=>{const c={};db.items.forEach(i=>c[i.roomId]=(c[i.roomId]||0)+1);return c};
 function dbrRooms(g){const db=DBR(),rooms=db.rooms.filter(r=>r.gedung===g),c=rcount(db);
  if(!rooms.length)return '<div class="card empty">Gedung tidak ditemukan. <a href="#/dbr">Kembali</a></div>';
- return '<h2 class="ph">🏢 Rincian Gedung</h2><div class="card dh"><div><b class="rb">Gedung: '+esc(g)+'</b><br>'+gLantai(db,g)+' lantai · '+rooms.length+' ruangan · '+rooms.reduce((a,r)=>a+(c[r.id]||0),0)+' jenis barang</div><div class="noprint"><button class="btn sm blue" data-dbr="stk" data-g="'+gKey(g)+'">🏷 Cetak Stiker QR</button> <button class="btn sm sec2" data-dbr="csvg" data-g="'+gKey(g)+'">⬇ CSV</button><a class="btn sm grey" href="#/dbr">← Kembali</a></div></div>'+
+ return '<h2 class="ph">🏢 Rincian Gedung</h2><div class="card dh"><div><b class="rb">Gedung: '+esc(g)+'</b><br>'+gLantai(db,g)+' lantai · '+rooms.length+' ruangan · '+rooms.reduce((a,r)=>a+(c[r.id]||0),0)+' jenis barang</div><div class="noprint"><button class="btn sm sec2" data-dbr="csvg" data-g="'+gKey(g)+'">⬇ CSV</button> <a class="btn sm grey" href="#/dbr">← Kembali</a></div></div>'+
  '<div class="card"><div class="ch"><h3>Daftar Ruangan</h3><button class="btn" data-dbr="room-add" data-g="'+gKey(g)+'">+ Tambah Ruangan</button></div><div class="tools"><input data-dq placeholder="Cari no. ruang atau nama ruang…" value="'+esc(DQ)+'" style="min-width:260px"></div>'+
  '<div class="tw"><table><thead><tr><th>No</th><th>No. Ruang</th><th>Nama Ruang</th><th>Lokasi Lantai</th><th>Nama Gedung</th><th>Barang</th><th>Aksi</th></tr></thead><tbody>'+
  (()=>{const q=DQ.toLowerCase(),rs=rooms.filter(r=>!q||(r.noRuang+' '+r.nama).toLowerCase().includes(q));return rs.length?rs.map((r,i)=>'<tr><td>'+(i+1)+'</td><td>'+esc(r.noRuang)+'</td><td>'+esc(r.nama)+'</td><td>Lantai '+(r.f||1)+'</td><td>'+esc(r.gedung)+'</td><td>'+(c[r.id]||0)+'</td><td class="act"><a class="btn sm blue" href="#/dbr/'+gKey(g)+'/'+r.id+'">☰ Rincian Barang</a> <button class="btn sm ylw" title="Ubah" data-dbr="room-edit" data-id="'+r.id+'">✎</button> <button class="btn sm" title="Hapus" data-dbr="room-del" data-id="'+r.id+'">🗑</button></td></tr>').join(''):'<tr><td colspan="7" class="empty">Tidak ada ruangan.</td></tr>'})()+'</tbody></table></div></div>'}
@@ -55,12 +55,12 @@ function dbrItems(g,rid){const db=DBR(),room=db.rooms.find(r=>String(r.id)===Str
  const items=db.items.filter(i=>i.roomId===room.id),e=items.find(i=>i.id===DEDIT)||{};
  const f=(l,n,ph,v,t)=>'<label>'+l+'<input name="'+n+'" type="'+(t||'text')+'" placeholder="'+ph+'" value="'+esc(v==null?'':v)+'"'+(n==='nama'||n==='kode'||n==='jumlah'?' required':'')+(t==='number'?' min="1"':'')+'></label>';
  return '<h2 class="ph">☰ Kelola Rincian Barang DBR</h2>'+
- '<div class="card dh"><div><b class="rb">Ruang: '+esc(room.noRuang)+' - '+esc(room.nama)+'</b><br>Gedung: <b>'+esc(room.gedung)+'</b></div><div class="noprint"><button class="btn sm" data-dbr="print">🖨 Cetak DBR</button> <button class="btn sm blue" data-dbr="stk" data-id="'+room.id+'">🏷 Cetak Stiker QR</button><button class="btn sm sec2" data-dbr="csvr" data-id="'+room.id+'">⬇ CSV</button> <a class="btn sm grey" href="#/dbr/'+gKey(g)+'">← Kembali</a></div></div>'+
+ '<div class="card dh"><div><b class="rb">Ruang: '+esc(room.noRuang)+' - '+esc(room.nama)+'</b><br>Gedung: <b>'+esc(room.gedung)+'</b></div><div class="noprint"><button class="btn sm" data-dbr="print">🖨 Cetak DBR</button> <button class="btn sm sec2" data-dbr="csvr" data-id="'+room.id+'">⬇ CSV</button> <a class="btn sm grey" href="#/dbr/'+gKey(g)+'">← Kembali</a></div></div>'+
  '<div class="dg"><div class="card noprint"><h3>'+(DEDIT?'Ubah Barang':'Tambah Barang Baru')+'</h3><form class="dform" data-dbr-form="'+room.id+'">'+
  f('Nama Barang','nama','Contoh: Meja Kerja Kayu',e.nama)+f('Kode Barang','kode','Contoh: 3.05.01.04.001',e.kode)+f('Merk / Type','merk','Contoh: Olympic / Asus',e.merk)+f('Tahun','tahun','Contoh: 2024',e.tahun,'number')+f('Jumlah','jumlah','Contoh: 1 Unit',e.jumlah,'number')+'<label>Keterangan<select name="ket" required><option value="">Pilih kondisi barang…</option>'+KETS.map(k=>'<option'+(e.ket===k?' selected':'')+'>'+k+'</option>').join('')+'</select></label>'+
  '<button class="btn gr">💾 '+(DEDIT?'Simpan Perubahan':'Simpan Barang')+'</button>'+(DEDIT?' <button type="button" class="btn sec2" data-dbr="cancel">Batal</button>':'')+'</form></div>'+
- '<div class="card"><h3>Daftar Barang di Ruangan Ini</h3><div class="tw" style="margin-top:8px"><table><thead><tr><th>No</th><th>Nama Barang</th><th>Kode Barang</th><th>Kode Stiker</th><th>QR</th><th>Merk</th><th>Tahun</th><th>Jumlah</th><th>Ket.</th><th class="noprint">Aksi</th></tr></thead><tbody>'+
- (items.length?items.map((i,n)=>'<tr><td>'+(n+1)+'</td><td><b>'+esc(i.nama)+'</b></td><td>'+esc(i.kode)+'</td><td><code>'+i.sticker+'</code></td><td><button type="button" class="qrt" data-dbr="qr" data-id="'+i.id+'" title="Lihat, unduh, atau cetak QR">'+qrSvg(i.sticker)+'</button></td><td>'+esc(i.merk||'-')+'</td><td>'+(i.tahun||'-')+'</td><td>'+i.jumlah+'</td><td>'+ketBadge(i.ket)+'</td><td class="act noprint"><button class="btn sm ylw" data-dbr="item-edit" data-id="'+i.id+'">✎</button> <button class="btn sm" data-dbr="item-del" data-id="'+i.id+'">🗑</button></td></tr>').join(''):'<tr><td colspan="10" class="empty">Belum ada barang. Tambahkan lewat form.</td></tr>')+'</tbody></table></div></div></div>'}
+ '<div class="card"><h3>Daftar Barang di Ruangan Ini</h3><div class="tw" style="margin-top:8px"><table><thead><tr><th>No</th><th>Nama Barang</th><th>Kode Barang</th><th>Kode Stiker</th><th>Merk</th><th>Tahun</th><th>Jumlah</th><th>Ket.</th><th class="noprint">Aksi</th></tr></thead><tbody>'+
+ (items.length?items.map((i,n)=>'<tr><td>'+(n+1)+'</td><td><b>'+esc(i.nama)+'</b></td><td>'+esc(i.kode)+'</td><td><code>'+i.sticker+'</code></td><td>'+esc(i.merk||'-')+'</td><td>'+(i.tahun||'-')+'</td><td>'+i.jumlah+'</td><td>'+ketBadge(i.ket)+'</td><td class="act noprint"><button class="btn sm ylw" data-dbr="item-edit" data-id="'+i.id+'">✎</button> <button class="btn sm" data-dbr="item-del" data-id="'+i.id+'">🗑</button></td></tr>').join(''):'<tr><td colspan="9" class="empty">Belum ada barang. Tambahkan lewat form.</td></tr>')+'</tbody></table></div></div></div>'}
 
 const dbrRoute=()=>{const p=location.hash.split('/'),g=p[2]?decodeURIComponent(p[2]):'';return !g?dbrList():p[3]?dbrItems(g,p[3]):dbrRooms(g)};
 PAGES.staff.dbr=dbrRoute;
@@ -94,26 +94,6 @@ function gedModal(g){const db=DBR(),edit=!!g,rs=g?db.rooms.filter(r=>r.gedung===
    for(let i=0;i<N;i++){const fl=Math.floor(i*L/N)+1,no='22.4'+ini+'.'+String(fl).padStart(2,'0')+'.'+String(i+1).padStart(3,'0');d.rooms.push({id:++id,noRuang:no,nama:'Ruang '+(i+1),gedung:n,f:fl,h:[8,16]})}}
   m.remove();saveDBR(d);if(!edit)location.hash='#/dbr/'+gKey(n)}}
 
-// ---------- QR stiker ----------
-// Isi QR = kode stiker DBR (kolom "Kode Stiker"). Memindai QR di chatbot (/Lacak) langsung menemukan barang ini.
-const stkItems=db=>{const rm={};db.rooms.forEach(r=>rm[r.id]=r);return db.items.filter(i=>rm[i.roomId]).map(i=>({i,r:rm[i.roomId]}))};
-const stkUrl=x=>stickerUrl(x.i.sticker,x.i.nama,roomLabel(x.r));
-function qrModal(id){const x=stkItems(DBR()).find(z=>z.i.id===id);if(!x)return;const u=stkUrl(x);
- const m=document.createElement('div');m.className='ovl';
- m.innerHTML='<div class="mdl" style="text-align:center"><h3>QR Stiker DBR</h3><p class="sub" style="margin:2px 0 10px">Isi QR: <code>'+esc(x.i.sticker)+'</code>. Tempel stiker pada barang; mahasiswa memindainya lewat chatbot (/Lacak).</p><img src="'+u+'" alt="Stiker QR '+esc(x.i.sticker)+'" style="width:100%;border:1px solid #e3e7ee;border-radius:8px"><div class="macts"><button type="button" class="btn sec2" data-x>Tutup</button><button type="button" class="btn sec2" data-dl>⬇ Unduh PNG</button><button type="button" class="btn" data-pr>🖨 Cetak</button></div></div>';
- document.body.appendChild(m);
- m.onclick=e=>{if(e.target===m||e.target.matches('[data-x]'))m.remove();
-  else if(e.target.matches('[data-dl]')){const a=document.createElement('a');a.href=u;a.download='QR-'+x.i.sticker+'.png';a.click()}
-  else if(e.target.matches('[data-pr]')){m.remove();qrSheet([x])}}}
-// Lembar cetak stiker (2 kolom). Halaman dashboard disembunyikan saat cetak, hanya lembar stiker yang tercetak.
-async function qrSheet(list){if(!list.length)return alert('Belum ada barang untuk dicetak.');
- document.querySelectorAll('.stksheet').forEach(n=>n.remove());
- const s=document.createElement('div');s.className='stksheet';s.innerHTML=list.map(x=>'<img src="'+stkUrl(x)+'" alt="">').join('');
- document.body.appendChild(s);document.body.classList.add('prstk');
- const done=()=>{s.remove();document.body.classList.remove('prstk');window.removeEventListener('afterprint',done)};
- window.addEventListener('afterprint',done);
- await Promise.all([...s.querySelectorAll('img')].map(im=>im.decode().catch(()=>{})));window.print()}
-
 // ---------- aksi ----------
 document.addEventListener('click',e=>{const t=e.target.closest('[data-dbr],[data-act="clrd"]');if(!t)return;
  if(t.dataset.act==='clrd'){localStorage.removeItem(K_DBR);render();return}
@@ -130,8 +110,6 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-dbr],[data
  else if(a==='cancel'){DEDIT=null;render()}
  else if(a==='item-del'){if(confirm('Hapus barang ini dari DBR?')){const d=cloneDB();d.items=d.items.filter(i=>i.id!==id);saveDBR(d)}}
  else if(a==='print')window.print();
- else if(a==='qr')qrModal(id);
- else if(a==='stk'){const db=DBR(),all=stkItems(db);qrSheet(t.dataset.id?all.filter(x=>x.r.id===id):all.filter(x=>x.r.gedung===g))}
  else if(a==='csvr'||a==='csvg'){const d=DBR(),rm={};d.rooms.filter(r=>a==='csvg'?r.gedung===g:r.id===id).forEach(r=>rm[r.id]=r);
   csv('DBR-'+(a==='csvg'?g:Object.values(rm)[0].noRuang).replace(/[^\w]+/g,'_')+'.csv',[['Gedung','No. Ruang','Nama Ruang','Kode Stiker','Nama Barang','Kode Barang','Merk','Tahun','Jumlah','Keterangan']].concat(d.items.filter(i=>rm[i.roomId]).map(i=>[rm[i.roomId].gedung,rm[i.roomId].noRuang,rm[i.roomId].nama,i.sticker,i.nama,i.kode,i.merk,i.tahun,i.jumlah,i.ket])))}});
 document.addEventListener('submit',e=>{const f=e.target;if(!f.matches('[data-dbr-form]'))return;e.preventDefault();
